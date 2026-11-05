@@ -27,6 +27,19 @@ Diğer komutlar: `python data/veri_hazirla.py` (veriyi yeniden üret) ·
 `python yayinla.py --repo <kullanici>/<repo>` (HF'ye yükle, site.json'u commit'e sabitle) ·
 `npm run serve` (yerelde http://localhost:8080).
 
+## Yerelde oynatma (aynı Wi-Fi'deki telefonlar dahil)
+
+```bash
+npm run oyna        # Windows PowerShell'de: npm.cmd run oyna
+```
+Terminal `Available on:` altında iki adres yazar. Bilgisayarda `http://127.0.0.1:8080`, aynı Wi-Fi'deki
+telefonda `http://<bilgisayarın-IP'si>:8080/?veri=1` açılır (ör. `http://192.168.1.50:8080/?veri=1`).
+- Model internetten (Hugging Face, sabit commit) iner; internet yoksa repodaki `model/` kopyası kullanılır.
+- Telefon açamıyorsa: Windows güvenlik duvarı Node.js'e "Özel ağ" izni vermeli; okul/kampüs Wi-Fi'leri
+  cihazların birbirini görmesini engelleyebilir (o durumda telefonun kendi hotspot'una bağlanın).
+- Yerel IP üzerinden (https olmadan) tarayıcı `crypto.randomUUID`'yi kapatır; oyun bu durumda oturum
+  kimliğini `crypto.getRandomValues` ile üretir (`app/oyun.js` → `rastgeleKimlik`).
+
 ## Neden bu model? (Vizyon)
 
 v1'de uyum girişte verilen beyana bağlıydı ("deneyimliyim" → 60 sn baskı). Ama beyan anlık durumu

@@ -5,6 +5,7 @@
   "description": "SE Primer v2 — davranıştan öğrenen küçük ONNX modeli ile uyum sağlayan seçimli hikâye",
   "scripts": {
     "serve": "http-server -p 8080 -c-1 --silent .",
+    "oyna": "http-server -p 8080 -c-1 -a 0.0.0.0 .",
     "test": "start-server-and-test serve http://localhost:8080 cy:run",
     "cy:run": "cypress run",
     "cy:open": "cypress open"

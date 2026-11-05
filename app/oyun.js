@@ -18,9 +18,20 @@ const ekran = () => $("#ekran");
 
 let S; // oturum durumu
 
+// Rastgele UUID v4. crypto.randomUUID yalnız güvenli bağlamda (https / localhost) var;
+// telefon bilgisayara yerel ağ IP'siyle (http://192.168…) bağlanınca getRandomValues ile üretiriz.
+function rastgeleKimlik() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 function yeniOturum() {
   S = {
-    oturumId: crypto.randomUUID(),
+    oturumId: rastgeleKimlik(),
     seviye: null, rol: null, hedef: null,
     sahneIdx: 0,
     secimler: [],          // {sahne_no, secim, riskli}
