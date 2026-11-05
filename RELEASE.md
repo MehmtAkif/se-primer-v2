@@ -14,6 +14,22 @@ Kabul kapısı: AUC ≥ 0.75, recall(kötü) ≥ 0.70, ONNX↔sklearn ≤ 1e-4 (
 Tüketicinin indirdiği URL (main değil, commit):
 `https://huggingface.co/akifcodexclaude/se-primer-v2-risk/resolve/5fce83366bbbd2948d1272961dab960f9a68f622/model.onnx`
 
+### Durum: ne yapıldı, ne yapılmadı (dürüst tablo)
+
+| Bileşen | Durum | Kanıt |
+|---|---|---|
+| Eval kapısı (eşik eğitimden önce) | ✅ Yapıldı, durdurduğu sınandı | `python train.py --etiket-karistir` → AUC 0.49, `exit 1` |
+| Tekrarlanabilir eğitim | ✅ İki koşuda aynı `model.onnx` sha256 | `train.py` çıktısı |
+| HF'de commit'e sabit model | ✅ v2.0-rc1 `5fce833` | `yayinla.py` sha256 doğrulaması |
+| Tarayıcıda çıkarım, modeli HF'den okuma | ✅ Çalışma zamanı repoda (`vendor/`), model HF'den, yoksa yerel kopya | Alt bilgi: `HF @5fce833` |
+| Gölge / kanarya / kill switch | ✅ Kodda var (`site.json` → `dagitim`) | `model.cy.js` gölge testi, K9 |
+| Oturum içi otomatik düşüş | ✅ Model indirilemezse ya da 15 sn'de gelmezse v1 kuralları; oyun modeli beklemez | K9 testi |
+| Parite (Python ↔ tarayıcı) | ✅ 5/5 girdide fark ≤ 6e-8 | `parite.cy.js` |
+| Gerçek veriyle eğitim | ⏳ Bekliyor (en az 15 oturum toplanıyor) | `data/gercek/` |
+| İstemcide sha256 bütünlük kontrolü | ❌ Yapılmadı: `crypto.subtle` yerel ağ IP'sinde (https yok) çalışmıyor; bütünlük yayın anında `yayinla.py` ve `parite.py --url` ile kontrol ediliyor | — |
+| Canlı (internete açık) yayın | ❌ GitHub Pages açılmadı; oyun yerel ağda oynatılıyor (`npm run oyna`) | README |
+| Kendi sunucumuzda tüketici (bonus) | ❌ Yapılmadı | — |
+
 ## v2.0 — "Kötü sona gidiş riski" (ilk model sürümü)
 
 ### Ne değişti? (v1 → v2.0)
@@ -38,7 +54,8 @@ indirip sha256 karşılaştırır; `python tests/parite.py --url <taban>` ile te
 
 | Seviye | Ne zaman | Nasıl | Süre |
 |---|---|---|---|
-| 1. Kill switch | Model yanlış müdahale ediyor, oyuncular şikâyetçi | `site.json` → `"dagitim": {"mod": "kapali"}` → commit + push. Uygulama v1 kurallarına döner (K9 testi bunu doğrular) | ~1 dk (Pages yayını) |
+| 0. Otomatik düşüş (oturum içi) | Model indirilemedi, 15 sn'de gelmedi ya da tahmin hata verdi | Kod kendisi yapar (`app/model.js`): o oturum v1 kurallarıyla sürer, alt bilgide "model: kapalı (yüklenemedi)" | Anında |
+| 1. Kill switch | Model yanlış müdahale ediyor, oyuncular şikâyetçi | `site.json` → `"dagitim": {"mod": "kapali"}` → commit + push. Uygulama v1 kurallarına döner (K9 testi bunu doğrular) | ~1 dk (yayın + sayfa yenileme) |
 | 2. Önceki modele dön | v2.x sorunlu, v2.(x−1) iyiydi | `site.json` → `model` bloğunu `onceki_model` ile değiştir (`yayinla.py` her yayında önceki commit'i oraya yazar) | ~1 dk |
 | 3. Kod geri alma | Uygulama kodu da bozuldu | `git revert <commit>` → push | ~2 dk |
 
@@ -70,6 +87,12 @@ Her adım tek satırlık bir commit olduğundan git geçmişi aynı zamanda dağ
 > kanarya metrikleri otomatik toplanmıyor; gönüllü oyunculardan CSV ile geliyor. Gerçek bir üründe
 > kanarya için anonim, toplu (aggregate) bir telemetri uç noktası gerekir; bu da 2. sorudaki
 > "veri cihazdan çıkar mı?" dengesini değiştirir.
+>
+> **Ölçek uyarısı:** Ders ölçeğinde (15–30 oturum) %5'lik kanarya 1–2 oturum eder; istatistiksel olarak
+> hiçbir şey söylemez. %5'te "en az 20 oturum" koşulu için toplam ~400 oturum gerekir. Bu ölçekte
+> kanarya ve aşamalı geçişi gerçek bir risk azaltımı olarak değil, **sürecin ve mekanizmanın gösterimi**
+> olarak raporluyoruz; asıl güvenceyi gölge karşılaştırması ve kill switch veriyor.
+> (Bu uyarı fikri: aynı ödevi yapan arkadaşımızın RELEASE.md'si, `ebubekirkarakurt/se-primer-v2`.)
 
 ### Mimari dağıtım kararı ve ödünleşim matrisi
 
@@ -79,7 +102,7 @@ React Native/Expo + `onnxruntime-react-native`, gömülü model · **(S)** kendi
 
 | Soru | (T) Tarayıcı — **seçildi** | (M) Mobil gömülü | (S) Sunucu |
 |---|---|---|---|
-| **1. İnternet zorunlu mu, gecikme?** | İlk açılışta model (~1 KB) + ORT wasm (~10 MB, CDN önbellekli) iner; sonra her tahmin yerel, < 5 ms. İlk açılış ağ ister | İnternetsiz çalışır; tahmin < 5 ms. Model güncellemesi uygulama güncellemesi ister (ya da uzaktan indirme) | Her karar bir HTTP isteği: ağ gecikmesi + Render ücretsiz katmanda **soğuk başlangıç (~30–50 sn)**. Oyun sırasında takılma demek |
+| **1. İnternet zorunlu mu, gecikme?** | İlk açılışta model (~1 KB, HF) + ORT wasm (~11 MB, bizim sunucudan `vendor/`) iner; sonra her tahmin yerel, < 5 ms. Oyun indirmeyi beklemez (model gelene kadar v1 kuralları). Yerel ağda internet olmadan da çalışır (HF yerine `model/` kopyası) | İnternetsiz çalışır; tahmin < 5 ms. Model güncellemesi uygulama güncellemesi ister (ya da uzaktan indirme) | Her karar bir HTTP isteği: ağ gecikmesi + Render ücretsiz katmanda **soğuk başlangıç (~30–50 sn)**. Oyun sırasında takılma demek |
 | **2. Veri cihazdan çıkar mı? (KVKK)** | **Hayır.** Tereddüt süreleri tarayıcıda kalır | **Hayır** | **Evet:** her kararın davranış verisi sunucuya gider; log, saklama süresi, aydınlatma metni gerekir |
 | **3. Model gizli kalır mı?** | **Hayır.** `model.onnx` herkes tarafından indirilebilir (8 katsayı okunabilir) | Hayır; APK açılıp model çıkarılabilir | **Evet**, dosya sunucuda. Ama istek-yanıtla sorgulanarak model taklit edilebilir (model extraction / REA); 8 özellikli lineer model için birkaç yüz istek yeter → oran sınırlama gerekir |
 | Maliyet | 0 ₺ (Pages + HF) | 0 ₺ (Expo), ama mağaza/APK dağıtımı zahmetli | Ücretsiz katman uyuyor; sürekli açık tutmak ücretli |

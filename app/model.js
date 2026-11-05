@@ -25,10 +25,19 @@ async function jsonAl(url) {
   return r.json();
 }
 
+const KAYNAK_ZAMAN_ASIMI_MS = 15000; // bir kaynak bundan uzun sürerse sıradakine geç
+
+function zamanAsimi(ms, ne) {
+  return new Promise((_, reddet) => setTimeout(() => reddet(new Error(`${ne}: ${ms / 1000} sn zaman aşımı`)), ms));
+}
+
 async function kaynaktanYukle(taban) {
-  const config = await jsonAl(taban + "config.json");
-  const oturum = await ort.InferenceSession.create(taban + "model.onnx");
-  return { config, oturum };
+  const yukle = (async () => {
+    const config = await jsonAl(taban + "config.json");
+    const oturum = await ort.InferenceSession.create(taban + "model.onnx");
+    return { config, oturum };
+  })();
+  return Promise.race([yukle, zamanAsimi(KAYNAK_ZAMAN_ASIMI_MS, taban)]);
 }
 
 export async function modeliYukle() {
@@ -49,7 +58,8 @@ export async function modeliYukle() {
     return durum;
   }
   ort.env.wasm.numThreads = 1;
-  ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/";
+  // Çalışma zamanı repoda (vendor/): internetsiz yerel ağda da çalışsın, CDN'e bağımlı kalmasın.
+  ort.env.wasm.wasmPaths = new URL("../vendor/onnxruntime-web/", import.meta.url).href;
 
   // Öncelik: ?model=yerel → yerel kopya. Aksi halde HF (commit'e sabit), olmazsa yerel yedek.
   const denemeler = [];

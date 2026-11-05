@@ -8,11 +8,13 @@
     "oyna": "http-server -p 8080 -c-1 -a 0.0.0.0 .",
     "test": "start-server-and-test serve http://localhost:8080 cy:run",
     "cy:run": "cypress run",
-    "cy:open": "cypress open"
+    "cy:open": "cypress open",
+    "demo": "cypress run --config-file cypress.demo.config.js"
   },
   "devDependencies": {
     "cypress": "16.2.1",
     "http-server": "14.1.1",
+    "onnxruntime-web": "^1.22.0",
     "start-server-and-test": "3.0.13"
   }
 }

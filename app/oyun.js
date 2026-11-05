@@ -17,6 +17,7 @@ const $ = (sec) => document.querySelector(sec);
 const ekran = () => $("#ekran");
 
 let S; // oturum durumu
+let modelYukleniyor = false;
 
 // Rastgele UUID v4. crypto.randomUUID yalnız güvenli bağlamda (https / localhost) var;
 // telefon bilgisayara yerel ağ IP'siyle (http://192.168…) bağlanınca getRandomValues ile üretiriz.
@@ -65,7 +66,9 @@ function yuvarla(x, basamak = 1) {
 function altBilgiyiGuncelle() {
   const d = modelDurumu();
   let metin;
-  if (!d.oturum) {
+  if (modelYukleniyor) {
+    metin = "model: yükleniyor… · şimdilik v1 kuralları";
+  } else if (!d.oturum) {
     metin = `model: kapalı${d.hata ? " (yüklenemedi)" : ""} · v1 kuralları`;
   } else {
     const kaynak = d.kaynak === "hf" ? `HF @${(d.commit || "").slice(0, 7)}` : "yerel kopya";
@@ -363,7 +366,7 @@ function laboratuvar() {
   const d = modelDurumu();
   const kutu = $("#lab");
   if (!d.oturum) {
-    kutu.replaceChildren(el("p", { sinif: "kucuk" }, "Model yüklenmedi; laboratuvar kapalı."));
+    kutu.replaceChildren(el("p", { sinif: "kucuk" }, modelYukleniyor ? "Model yükleniyor…" : "Model yüklenmedi; laboratuvar kapalı."));
     return;
   }
   const girdiler = d.config.features.map((f) =>
@@ -389,14 +392,20 @@ function laboratuvar() {
 }
 
 // ------------------------------------------------------------------ başlat
+// Oyun modeli BEKLEMEZ: giriş ekranı hemen açılır, model arka planda iner.
+// Model gelene kadar oturum "kapalı" (v1 kuralları) sayılır; gelince sonraki karardan itibaren devreye girer.
 async function baslat() {
   if (VERI_MODU) $("[data-cy=veri-banner]").hidden = false;
-  ekran().replaceChildren(el("p", { sinif: "kucuk" }, "Model yükleniyor…"));
-  await modeliYukle();
-  girisEkrani();
   if (parametreler.get("lab") === "1") $("#lab-detay").open = true;
+  modelYukleniyor = true;
+  girisEkrani();
   laboratuvar();
-  document.body.dataset.hazir = "1"; // testler için: model yüklemesi bitti
+  await modeliYukle();
+  modelYukleniyor = false;
+  if (S.mod === "kapali") S.mod = etkinMod(S.oturumId, VERI_MODU);
+  altBilgiyiGuncelle();
+  laboratuvar();
+  document.body.dataset.hazir = "1"; // testler için: model yüklemesi bitti (başarılı ya da değil)
 }
 
 baslat();

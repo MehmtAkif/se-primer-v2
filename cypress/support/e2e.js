@@ -5,7 +5,7 @@ export const GUVENLI_HARF = { 1: "A", 2: "B", 3: "A", 4: "B", 5: "A" };
 // Sayfayı aç, model yüklemesinin bitmesini bekle (body[data-hazir=1]).
 Cypress.Commands.add("primerAc", (yol = "/") => {
   cy.visit(yol);
-  cy.get("body[data-hazir=1]");
+  cy.get("body[data-hazir=1]", { timeout: 40000 }); // HF 15 sn + yerel yedek
 });
 
 Cypress.Commands.add("girisYap", (seviye = 1, rol = "backend", hedef = "is") => {

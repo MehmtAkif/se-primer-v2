@@ -8,11 +8,12 @@ oyunu değiştirir: mentor araya girer, süre baskısı kalkar, anlatım derinle
 
 | | Link |
 |---|---|
-| Canlı uygulama (GitHub Pages) | https://mehmtakif.github.io/se-primer-v2/ |
-| Veri Toplama Modu | https://mehmtakif.github.io/se-primer-v2/?veri=1 |
-| Model laboratuvarı | https://mehmtakif.github.io/se-primer-v2/?lab=1 |
+| Uygulama (yerel, `npm run oyna`) | http://127.0.0.1:8080 · aynı Wi-Fi'deki telefon: `http://<bilgisayar-IP>:8080` |
+| Veri Toplama Modu | `…:8080/?veri=1` |
+| Model laboratuvarı | `…:8080/?lab=1` |
+| Canlı uygulama (GitHub Pages) | https://mehmtakif.github.io/se-primer-v2/ (Pages ayarı açılınca) |
 | Hugging Face modeli (commit'e sabit) | https://huggingface.co/akifcodexclaude/se-primer-v2-risk/tree/5fce83366bbbd2948d1272961dab960f9a68f622 |
-| Demo video | VIDEO_URL |
+| Demo video (88 sn) | [demo/demo.mp4](demo/demo.mp4) |
 
 ## Kurulum (3 komut)
 
@@ -86,6 +87,8 @@ Veri Toplama Modu (?veri=1, model gölgede) ──► CSV ──► data/gercek/
 | [`site.json`](site.json) | Hangi model, hangi commit, hangi dağıtım modu (kill switch burada) |
 | [`tests/parite.py`](tests/parite.py) · [`tests/parite.json`](tests/parite.json) | Test kahini (Oracle) ve 5 referans girdi |
 | [`cypress/e2e/`](cypress/e2e/) | `regresyon.cy.js` (v1, 32 yol), `model.cy.js` (K6, K7, K9, gölge, veri modu), `parite.cy.js` (K8) |
+| [`cypress/demo/demo.cy.js`](cypress/demo/demo.cy.js) · [`demo/demo.mp4`](demo/demo.mp4) | Demo videosunu üreten senaryo (gerçek zamanlı, `npm run demo`) ve kaydı |
+| [`vendor/onnxruntime-web/`](vendor/onnxruntime-web/) | Tarayıcı çalışma zamanının repodaki kopyası (internetsiz yerel ağ için) |
 | [`SINAV_TASARIMI.md`](SINAV_TASARIMI.md) | Vize hazırlık düşünce egzersizi |
 
 ## Sentetik veri kuralı (özet)
@@ -103,6 +106,22 @@ başlamadan önce rıza kutusunu işaretler; ad, e-posta, cihaz, konum, saat top
 rastgele UUID'dir. Kayıtlar oyuncunun cihazında kalır, oturum sonunda CSV indirilir ve
 `data/gercek/` klasörüne konur. Toplam gerçek oturum: GERCEK_OTURUM (kişi sayısı: KISI_SAYISI).
 
+## Demo videosu
+
+`npm run demo` (sunucu açıkken) videoyu Cypress ile kaydeder → `cypress/videos/demo.cy.js.mp4`
+(kopyası: `demo/demo.mp4`). Senaryo **gerçek zamanlıdır** (saat taklidi yok), model tarayıcıda gerçekten
+çalışır: iki "deneyimli" oyuncu Karar 2'de aynı riskli seçeneği onaylar. Biri 6 sn'de, fikir
+değiştirmeden (p ≈ 0.20, müdahale yok); diğeri ~32 sn bocalayıp 3 kez fikir değiştirerek (p ≈ 0.70,
+Mentor Deniz araya girer, sayaç kalkar). Altyazılar yalnız videoya eklenir, uygulamanın parçası değildir.
+
+## Ürün kararları — bilerek yapmadığımız 3 özellik
+
+| Özellik | Neden yapmadık |
+|---|---|
+| Sunucuya otomatik telemetri | Kanarya metriklerini otomatik toplardı ama tereddüt ve tıklama süreleri cihazdan çıkardı; KVKK açısından "veri cihazdan çıkmaz" ilkesini tercih ettik (bedeli: kanarya metrikleri gönüllü CSV ile). |
+| LLM tabanlı tutor/mentor (Gemini vb.) | Sorular kural tabanlı soru bankasından gelir: deterministik, Cypress ile test edilebilir, API anahtarı ve ağ gerektirmez, cevabı ele verme riski sıfır. |
+| Oturumlar arası oyuncu profili | Aynı kişinin geçmiş oyunlarını birleştirmek modeli güçlendirirdi ama kalıcı bir kimlik (kişisel veri) gerektirirdi; her oturum bağımsız ve anonim. |
+
 ## Coding agent kullanım beyanı
 
 - **Claude Code (Opus):** başlangıç reposunu ve geçen haftanın ödev sunumunu inceleyip v1 oyununu
@@ -112,7 +131,11 @@ rastgele UUID'dir. Kayıtlar oyuncunun cihazında kalır, oturum sonunda CSV ind
   tarayıcı dağıtımı bizim kararımız; eşikler eğitimden önce `spec.md`'ye yazıldı.
 - **Ajan çıktısında düzelttiğimiz/değiştirdiğimiz:** K6 kabul örneği ilk eğitimden sonra netleştirildi
   (Sahne 1'de riskli seçim olunca müdahale zaten Sahne 2'de başlıyordu; testin davranışı ölçtüğünü
-  göstermek için senaryo ayrıldı, eşikler değişmedi — `spec.md` §6). ELLE_DUZELTILEN_1. ELLE_DUZELTILEN_2.
+  göstermek için senaryo ayrıldı, eşikler değişmedi — `spec.md` §6). Telefonla yerel ağdan denerken
+  `crypto.randomUUID`'nin https olmadan çalışmadığını gördük ve yedek kimlik üreticisi ekledik.
+  Aynı ödevi yapan bir arkadaşımızın reposuyla karşılaştırma yaptıktan sonra üç fikri kendi koşulumuza
+  uyarladık (kod kopyalanmadı): çalışma zamanını repoya almak, oyunun modeli beklememesi, demo videosunu
+  Cypress ile kaydetmek.
 - Doğrulamayı ajanın sözüne değil komut çıktısına dayandırdık: `train.py` kapı çıktısı, iki koşuda aynı
   sha256, `parite.py --kontrol`, `npm test` sonucu.
 
@@ -122,4 +145,6 @@ Stephenson (1995) *The Diamond Age*; Sommerville *Software Engineering* 10. bask
 Amershi vd. (2019); Shankar vd. (2022); Mitchell vd. (2019) *Model Cards*; Breck vd. (2017)
 *ML Test Score*; Stanford HAI (2025) *AI Index*; 6698 sayılı KVKK; Hugging Face Hub, ONNX Runtime,
 skl2onnx ve Cypress belgeleri; başlangıç reposu `seyyah/huggingface-hello-web` (`onnx_aktar`
-fonksiyonunun sözleşmesi ve web çıkarım deseni oradan alındı).
+fonksiyonunun sözleşmesi ve web çıkarım deseni oradan alındı); aynı ödevin başka bir uygulaması
+`ebubekirkarakurt/se-primer-v2` (onnxruntime-web'i repoda tutma, Cypress ile demo videosu ve
+RELEASE.md'deki "küçük ölçekte kanarya anlamsızlaşır" uyarısı fikirleri oradan alındı).
