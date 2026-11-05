@@ -1,59 +1,62 @@
-# Sizinle uyumlanan vize sorusu (taslak — 1 sayfa)
+# Benimle uyumlanan vize sorusu — "Parite geçti, müşteri kızgın"
 
-> **Not:** Bu sayfa Claude Code ile birlikte taslak olarak yazıldı; soru fikri ve çeldiriciler
-> bizim tartışmamızdan çıktı. Teslimden önce kendi cümlelerimizle son hâlini veriyoruz.
+> Senaryo, odak kavram, uyum biçimi ve çeldirici seçimleri benim; metni Claude Code ile birlikte yazdık.
 
-## Tasarım fikri
+## Neden böyle tasarladım?
 
-The Primer oyuncunun davranışına göre uyum sağlıyordu. Sınav da öğrencinin **ilk cevabına göre
-dallanabilir**: (a) şıkkındaki gerekçe hangi kavramı yanlış anladığını gösterir, (b) şıkkı o kavramın
-üstüne gider. Ezber cümle ("parite testi iki sistemi karşılaştırır") puan almaz; puan **gerekçeye** verilir.
-Kapalı kitap, 30 dakika, tek senaryo.
+The Primer oyuncuya uyuyordu: bocalayana mentor geliyordu. Bu sınav da öğrenciye uyuyor, ama
+tersinden: **iyi cevap verene soru zorlaşıyor**, yüzeysel cevap verene somut bir örnek veriliyor ve
+oradan tekrar denemesi isteniyor. Ezber tanım ("doğrulama = ürünü doğru yapmak") puan almıyor;
+puan, kavramı senaryoya bağlayan **gerekçeye** veriliyor.
 
-## Soru
+Odak kavramı **doğrulama ile geçerleme** seçtim, çünkü bu ödevde bizi en çok düşündüren yer oydu.
+Modelimiz sentetik veride AUC 0.96 aldı, parite testinde fark 1e-8 çıktı; her şey "yeşil".
+Ama model kartımızda "yalnız gerçek oturumlarda AUC" satırı hâlâ boş. Yani modelin **doğru
+hesapladığını** kanıtladık, **doğru şeyi hesapladığını** henüz kanıtlamadık.
 
-Bir hastane, acil serviste "bu hastanın 2 saat içinde yoğun bakıma ihtiyacı olur mu?" sorusuna
-küçük bir lojistik regresyon modeli kullanıyor. Aynı `model.onnx` üç yerde çalışıyor: Python (eğitim
-ekibinin referansı), tarayıcı (`onnxruntime-web`) ve hemşire tabletindeki uygulama. 300 girdilik
-diferansiyel test sonucu:
+## Senaryo (kapalı kitap, 30 dk)
 
-| Karşılaştırma | Maks. fark | Farkın > 1e-4 olduğu girdi |
-|---|---|---|
-| Python ↔ Tarayıcı | 3e-7 | 0 / 300 |
-| Python ↔ Tablet | 0.21 | 37 / 300 (hepsinde `yas` alanı boş bırakılmış) |
+Bir banka, kart işlemlerinde dolandırıcılık riskini tahmin eden küçük bir lojistik regresyon modelini
+hem mobil uygulamada (cihaz içi ONNX) hem sunucuda çalıştırıyor. Risk ≥ 0.80 ise işlem durduruluyor.
 
-**(a) [8 puan]** Tablet mi hatalı, Python mu? Bunu **bu tablodan** kesin olarak söyleyebilir misiniz?
-Test kahini (oracle) kavramını kullanarak gerekçelendirin. Toleransı neden 0 değil de 1e-4 seçeriz?
+- Test kümesinde AUC **0.97**.
+- 300 girdilik diferansiyel test: mobil ↔ sunucu (Python kahini) maks. fark **4e-7**, 300/300 geçti.
+- Canlıya açılışın ilk haftasında çağrı merkezine **1.200 şikâyet**: gece 23:00'ten sonra yapılan
+  market ve eczane alışverişleri bloklanıyor. Model eğitim verisinde gece işlemlerinin neredeyse
+  hepsi dolandırıcılıktı.
 
-**(b) — (a)'daki cevabınıza göre birini seçin [12 puan]**
-- *(b1) "Tablet hatalı" dediyseniz:* Boş `yas` alanı tablette 0'a, Python'da ortalamaya dönüşüyorsa
-  hata modelde mi, **sözleşmede** mi? `config.json`'a ne eklerdiniz? Hangi testi yazarsanız bu hata bir
-  daha yayına çıkamaz?
-- *(b2) "Bilemeyiz" dediyseniz:* 300 girdinin 300'ünde fark 0 olsaydı bu modelin **doğru** olduğunu
-  gösterir miydi? Doğrulama (verification) ile geçerlemeyi (validation) bu örnek üzerinden ayırın.
+## Basamaklı sorular
 
-**(c) [10 puan]** Yeni sürüm (v2) eğitildi; test AUC'si v1'den yüksek. Hastane yarın sabah herkese
-açmak istiyor. Gölge dağıtım, kanarya ve geri dönüş planıyla 5 adımlık bir devreye alma planı yazın.
-Hangi gözlemde durur, nasıl geri dönersiniz? Modeli `resolve/main` yerine commit'e sabitlemek bu
-planda neyi garanti eder?
+**Basamak 1 — herkes (10 puan):** Testlerin hepsi geçtiği hâlde müşteriler neden kızgın? Diferansiyel
+test ve AUC **neyi kanıtladı, neyi kanıtlamadı**? Doğrulama ve geçerlemeyi bu senaryo üzerinden ayırın.
 
-## Beklediğim temel kavramlar
+> *Yüzeysel cevap gelirse* (ör. "model yanlış"): Öğrenciye somut bir müşteri verilir: "Ayşe Hanım
+> 23:40'ta nöbetçi eczaneden 340 TL'lik ilaç aldı, işlem durdu." Mobil ve sunucu bu işleme aynı riski
+> (0.83) verdi. Hata hangi aşamada? Öğrenci bu örnekle Basamak 1'e tekrar cevap verir.
 
-- **Oracle problemi:** Python "doğru" kabul edilir çünkü eğitim ortamıdır, ama bu bir *varsayım*.
-  Tablo yalnız "iki sistem farklı" der, hangisinin doğru olduğunu değil. 37 girdinin hepsinin aynı
-  özelliği (boş alan) paylaşması hatanın **girdi işlemede** olduğunu gösterir.
-- **Hata toleransı:** float32 hesap sırası farkları ~1e-7 düzeyindedir; 0 tolerans sahte alarm üretir.
-  0.21 ise sayısal gürültü değil, mantık farkıdır.
-- **Sözleşme:** eksik değer politikası (`null` → ne?) sözleşmenin parçasıdır; karakterizasyon testi
-  mevcut davranışı belgeler, regresyon testi onu korur.
-- **V&V:** parite = doğrulama ("aynı şeyi mi hesaplıyoruz?"); doğru hastaya doğru uyarı = geçerleme
-  ("doğru şeyi mi hesaplıyoruz?"). Parite %100 olan bir model klinik olarak yanlış olabilir.
-- **Güvenli devreye alma:** gölge → kanarya (%5) → %25/%50/%100, durdurma metriği, kill switch, commit'e
-  sabit sürüm = tekrarlanabilirlik ve geri dönüş.
+**Basamak 2 — Basamak 1 yeterliyse (10 puan):** Yeni bir kısıt: ekip düzeltilmiş v2 modelini eğitti,
+test AUC'si 0.98. Yönetim "yarın herkese açalım" diyor. Gölge dağıtım ve kanarya ile bir plan yazın:
+gölgedeyken **hangi ölçüm geçerlemeyi gösterir** (AUC mi, yanlış bloklanan işlem oranı mı, şikâyet
+sayısı mı)? Hangi gözlemde durursunuz, nasıl geri dönersiniz?
 
-## Çeldiriciler (bilerek konan tuzaklar)
+**Basamak 3 — Basamak 2 de yeterliyse (10 puan):** Daha zor kısıt: bir işlemin gerçekten dolandırıcılık
+olup olmadığı ancak **3–6 hafta sonra** (müşteri itirazıyla) belli oluyor. Canlıda etiket yokken modeli
+nasıl geçerlersiniz? Etiket gelene kadar neye bakarsınız?
 
-1. "Python her zaman doğrudur" → oracle'ı sorgusuz kabul etmek.
-2. "Fark küçük, 1e-4 altına indirmek için toleransı 0.3 yapalım" → toleransı hatayı gizlemek için büyütmek.
-3. "Yüksek AUC = yarın herkese açılabilir" → çevrimdışı metrik ile canlı davranışı karıştırmak.
-4. "Tablet farklı, tabletin onnxruntime sürümünü yükseltelim" → kök nedeni (girdi ön işleme) aramadan araç değiştirmek.
+## Beklediğim kavramlar
+
+- **Doğrulama:** "Aynı şeyi mi hesaplıyoruz?" Parite ve birim testleri. 300/300 parite, iki ortamın
+  aynı modeli aynı şekilde çalıştırdığını kanıtlar; modelin **iyi** olduğunu kanıtlamaz.
+- **Geçerleme:** "Doğru şeyi mi hesaplıyoruz?" Gerçek kullanıcı, gerçek dağılım. Gece alışverişi
+  eğitim verisinde yok denecek kadar azdı; test kümesi de aynı dağılımdan geldiği için AUC bunu göremedi.
+- **Gölge dağıtım:** Model karar vermeden tahmin yazar; eski modelle ve gerçek sonuçlarla karşılaştırılır.
+- **Gecikmeli etiket:** Etiket gelene kadar vekil ölçümlere (itiraz oranı, bloklanan işlem oranı, tahmin
+  dağılımının kayması) bakılır; kanarya küçük ve uzun tutulur.
+
+## Çeldiriciler
+
+1. **"AUC 0.97 + parite 300/300 = model hazır"** → Bu ödevde neredeyse bizim de düştüğümüz tuzak
+   (sentetik veride 0.96). Çevrimdışı metrik, canlı davranışı garanti etmez.
+2. **"Parite girdisini 3.000'e çıkaralım"** → Daha fazla doğrulama, geçerlemenin yerine geçmez.
+3. **"Eşiği 0.80'den 0.95'e çekelim, sorun biter"** → Şikâyet azalır ama gerçek dolandırıcılık da kaçar;
+   kök neden (eğitim verisindeki gece dağılımı) yerinde durur.
