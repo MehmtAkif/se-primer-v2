@@ -1,0 +1,7 @@
+.venv/
+node_modules/
+_out/
+__pycache__/
+cypress/screenshots/
+cypress/videos/
+.claude/

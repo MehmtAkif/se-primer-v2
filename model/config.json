@@ -1,0 +1,199 @@
+{
+  "title": "SE Primer v2 — kötü sona gidiş riski",
+  "description": "Seçimli hastane krizi oyununda oyuncunun davranışından (tereddüt, seçim değiştirme, ipucu, riskli seçimler) oturumun KÖTÜ sonla bitme olasılığını tahmin eder. Yalnız bu oyun içindir; kişiyi değerlendirmek için KULLANILMAZ.",
+  "version": "v2.0-rc1",
+  "target": "kotu_son",
+  "classes": [
+    "0",
+    "1"
+  ],
+  "class_labels": {
+    "0": "kötü son değil",
+    "1": "kötü son"
+  },
+  "decision_threshold": 0.5,
+  "onnx": {
+    "input": "input",
+    "input_dtype": "float32",
+    "input_shape": [
+      null,
+      8
+    ],
+    "outputs": {
+      "label": "[n] int64",
+      "probabilities": "[n, 2] float32 (sıra = classes)"
+    }
+  },
+  "features": [
+    {
+      "name": "sahne_no",
+      "label": "Kararın verildiği sahne (1–5)",
+      "unit": "sıra",
+      "example": 1.0,
+      "min": 1.0,
+      "max": 5.0
+    },
+    {
+      "name": "seviye",
+      "label": "Girişte beyan edilen seviye: 0 yeni, 1 orta, 2 deneyimli",
+      "unit": "kategori",
+      "example": 0.0,
+      "min": 0.0,
+      "max": 2.0
+    },
+    {
+      "name": "karar_suresi_sn",
+      "label": "Sahne açılışından onaya kadar geçen süre (tereddüt)",
+      "unit": "saniye",
+      "example": 17.3,
+      "min": 1.6,
+      "max": 92.9
+    },
+    {
+      "name": "ilk_tiklama_sn",
+      "label": "Sahne açılışından ilk seçenek tıklamasına kadar geçen süre",
+      "unit": "saniye",
+      "example": 14.9,
+      "min": 0.6,
+      "max": 67.8
+    },
+    {
+      "name": "secim_degistirme",
+      "label": "Onaydan önce seçimin kaç kez değiştirildiği",
+      "unit": "adet",
+      "example": 0.0,
+      "min": 0.0,
+      "max": 9.0
+    },
+    {
+      "name": "ipucu_goruldu",
+      "label": "Bu sahnede tutor ipucu görüldü mü",
+      "unit": "0/1",
+      "example": 1.0,
+      "min": 0.0,
+      "max": 1.0
+    },
+    {
+      "name": "onceki_riskli",
+      "label": "Bu karardan önceki riskli seçim sayısı",
+      "unit": "adet",
+      "example": 0.0,
+      "min": 0.0,
+      "max": 4.0
+    },
+    {
+      "name": "bu_secim_riskli",
+      "label": "Bu kararda riskli seçenek mi onaylandı",
+      "unit": "0/1",
+      "example": 1.0,
+      "min": 0.0,
+      "max": 1.0
+    }
+  ],
+  "input_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "PrimerKararGirdisi",
+    "type": "object",
+    "required": [
+      "sahne_no",
+      "seviye",
+      "karar_suresi_sn",
+      "ilk_tiklama_sn",
+      "secim_degistirme",
+      "ipucu_goruldu",
+      "onceki_riskli",
+      "bu_secim_riskli"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "sahne_no": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "seviye": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2
+        ]
+      },
+      "karar_suresi_sn": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 120
+      },
+      "ilk_tiklama_sn": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 120
+      },
+      "secim_degistirme": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "ipucu_goruldu": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      },
+      "onceki_riskli": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 4
+      },
+      "bu_secim_riskli": {
+        "type": "integer",
+        "enum": [
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "metrics": {
+    "auc": 0.9594,
+    "recall_kotu": 0.897,
+    "precision_kotu": 0.8,
+    "accuracy": 0.88,
+    "brier": 0.0845,
+    "auc_erken_sahne_1_2": 0.8864,
+    "auc_yalniz_gercek": null,
+    "onnx_sklearn_maks_fark": 1.6e-07
+  },
+  "acceptance": {
+    "auc": 0.75,
+    "recall_kotu": 0.7,
+    "onnx_tolerance": 0.0001,
+    "split": "GroupShuffleSplit(oturum, test=0.3)"
+  },
+  "coefficients": {
+    "sahne_no": -2.799,
+    "seviye": -0.2244,
+    "karar_suresi_sn": 0.845,
+    "ilk_tiklama_sn": 0.0028,
+    "secim_degistirme": 0.0013,
+    "ipucu_goruldu": 0.2936,
+    "onceki_riskli": 3.738,
+    "bu_secim_riskli": 1.44
+  },
+  "intercept": -1.3568,
+  "data": {
+    "file": "data/oturumlar.csv",
+    "sha256": "4fe100f93a3884f8d9ad16dabb24591817b8a7d4033dd0f3e3da978a980d02d8",
+    "by_source": {
+      "sentetik": {
+        "oturum": 300,
+        "satir": 1500
+      }
+    },
+    "train_sessions": 210,
+    "test_sessions": 90
+  },
+  "seed": 13,
+  "sklearn_version": "1.9.1",
+  "python_version": "3.12"
+}

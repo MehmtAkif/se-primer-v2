@@ -1,0 +1,32 @@
+[
+  {
+    "ad": "deneyimli_hizli_guvenli_s1",
+    "python": 0.0753442,
+    "uygulama": 0.07534420490264893,
+    "fark": 4.902648925719788e-9
+  },
+  {
+    "ad": "tereddutlu_riskli_s2",
+    "python": 0.87959528,
+    "uygulama": 0.8795952796936035,
+    "fark": 3.063964637561867e-10
+  },
+  {
+    "ad": "hizli_riskli_s2",
+    "python": 0.19872931,
+    "uygulama": 0.19872930645942688,
+    "fark": 3.5405731124704687e-9
+  },
+  {
+    "ad": "yeni_ipuculu_s3",
+    "python": 0.49168298,
+    "uygulama": 0.4916829764842987,
+    "fark": 3.5157012856501524e-9
+  },
+  {
+    "ad": "orta_cok_riskli_s5",
+    "python": 0.95425457,
+    "uygulama": 0.9542545080184937,
+    "fark": 6.198150637182209e-8
+  }
+]

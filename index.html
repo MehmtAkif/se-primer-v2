@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SE Primer v2</title>
+<meta name="description" content="Seçimli hastane krizi hikâyesi; oyuncunun davranışından kötü sona gidiş riskini tahmin eden küçük bir ONNX modeliyle uyum sağlar.">
+<link rel="stylesheet" href="app/stil.css">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+</head>
+<body>
+<main>
+  <div data-cy="veri-banner" class="banner" hidden>
+    <b>Veri Toplama Modu.</b> Model oyunu etkilemez (gölge). Ad, e-posta, cihaz, konum toplanmaz;
+    kayıtlar yalnız bu cihazda tutulur, oturum sonunda CSV olarak indirilir.
+  </div>
+  <div id="ekran"></div>
+
+  <details id="lab-detay" class="kart lab">
+    <summary>Model laboratuvarı</summary>
+    <div id="lab" data-cy="lab"></div>
+  </details>
+
+  <footer>
+    <span data-cy="model-durum">model: yükleniyor…</span> ·
+    son p: <span data-cy="son-p">—</span> ·
+    <span data-cy="mudahale-durum">müdahale: hayır</span><br>
+    Tahmin bu tarayıcıda yapılır, kararların hiçbir sunucuya gönderilmez.
+    <a href="?veri=1">Veri toplamaya katkı ver</a> ·
+    <a href="https://github.com/MehmtAkif/se-primer-v2" id="repo-link">Kaynak kod</a>
+  </footer>
+</main>
+<script type="module" src="app/oyun.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# SE Primer v2 — Python 3.12. Sürümler sabit: başka makinede aynı model.onnx (aynı sha256) çıkması için.
+scikit-learn==1.9.1
+skl2onnx==1.20.0
+onnx==1.23.2
+onnxruntime==1.31.1
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.1
+huggingface_hub==2.4.0

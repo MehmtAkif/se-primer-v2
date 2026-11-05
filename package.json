@@ -1,0 +1,17 @@
+{
+  "name": "se-primer-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SE Primer v2 — davranıştan öğrenen küçük ONNX modeli ile uyum sağlayan seçimli hikâye",
+  "scripts": {
+    "serve": "http-server -p 8080 -c-1 --silent .",
+    "test": "start-server-and-test serve http://localhost:8080 cy:run",
+    "cy:run": "cypress run",
+    "cy:open": "cypress open"
+  },
+  "devDependencies": {
+    "cypress": "16.2.1",
+    "http-server": "14.1.1",
+    "start-server-and-test": "3.0.13"
+  }
+}

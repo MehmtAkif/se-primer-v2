@@ -1,0 +1,13 @@
+{
+  "model": {
+    "surum": "v2.0-rc1",
+    "repo": "akifcodexclaude/se-primer-v2-risk",
+    "commit": "5fce83366bbbd2948d1272961dab960f9a68f622",
+    "taban": "https://huggingface.co/akifcodexclaude/se-primer-v2-risk/resolve/5fce83366bbbd2948d1272961dab960f9a68f622/"
+  },
+  "yedek_taban": "model/",
+  "dagitim": {
+    "mod": "acik",
+    "oran": 1.0
+  }
+}

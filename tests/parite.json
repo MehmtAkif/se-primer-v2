@@ -1,0 +1,80 @@
+{
+  "aciklama": "Python Oracle (onnxruntime) referans olasılıkları: p = P(kötü son). Üretmek için: python tests/parite.py",
+  "model_surum": "v2.0-rc1",
+  "model_sha256": "1bb445bf9998e548d0ce9d56440d06d604a2d5655368b0eca9e6bf094e0b4fe0",
+  "onnxruntime_python": "1.31.1",
+  "tolerans": 0.0001,
+  "karar_esigi": 0.5,
+  "girdiler": [
+    {
+      "ad": "deneyimli_hizli_guvenli_s1",
+      "girdi": {
+        "sahne_no": 1,
+        "seviye": 2,
+        "karar_suresi_sn": 5,
+        "ilk_tiklama_sn": 2,
+        "secim_degistirme": 0,
+        "ipucu_goruldu": 0,
+        "onceki_riskli": 0,
+        "bu_secim_riskli": 0
+      },
+      "p": 0.0753442
+    },
+    {
+      "ad": "tereddutlu_riskli_s2",
+      "girdi": {
+        "sahne_no": 2,
+        "seviye": 2,
+        "karar_suresi_sn": 45,
+        "ilk_tiklama_sn": 12,
+        "secim_degistirme": 3,
+        "ipucu_goruldu": 0,
+        "onceki_riskli": 0,
+        "bu_secim_riskli": 1
+      },
+      "p": 0.87959528
+    },
+    {
+      "ad": "hizli_riskli_s2",
+      "girdi": {
+        "sahne_no": 2,
+        "seviye": 2,
+        "karar_suresi_sn": 6,
+        "ilk_tiklama_sn": 3,
+        "secim_degistirme": 0,
+        "ipucu_goruldu": 0,
+        "onceki_riskli": 0,
+        "bu_secim_riskli": 1
+      },
+      "p": 0.19872931
+    },
+    {
+      "ad": "yeni_ipuculu_s3",
+      "girdi": {
+        "sahne_no": 3,
+        "seviye": 0,
+        "karar_suresi_sn": 20,
+        "ilk_tiklama_sn": 8,
+        "secim_degistirme": 1,
+        "ipucu_goruldu": 1,
+        "onceki_riskli": 1,
+        "bu_secim_riskli": 0
+      },
+      "p": 0.49168298
+    },
+    {
+      "ad": "orta_cok_riskli_s5",
+      "girdi": {
+        "sahne_no": 5,
+        "seviye": 1,
+        "karar_suresi_sn": 30,
+        "ilk_tiklama_sn": 10,
+        "secim_degistirme": 2,
+        "ipucu_goruldu": 0,
+        "onceki_riskli": 2,
+        "bu_secim_riskli": 1
+      },
+      "p": 0.95425457
+    }
+  ]
+}
