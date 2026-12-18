@@ -13,7 +13,8 @@ oyunu değiştirir: mentor araya girer, süre baskısı kalkar, anlatım derinle
 | Model laboratuvarı | `…:8080/?lab=1` |
 | Canlı uygulama (GitHub Pages) | https://mehmtakif.github.io/se-primer-v2/ (veri toplama modu: [`?veri=1`](https://mehmtakif.github.io/se-primer-v2/?veri=1)) |
 | Hugging Face modeli (commit'e sabit) | https://huggingface.co/akifcodexclaude/se-primer-v2-risk/tree/5fce83366bbbd2948d1272961dab960f9a68f622 |
-| Demo video (88 sn) | [demo/demo.mp4](demo/demo.mp4) |
+| Demo video (YouTube, 62 sn: iki oyuncu yan yana, canlı site) | https://youtu.be/hIyeCNXjQik |
+| Demo video (88 sn, Cypress kaydı) | [demo/demo.mp4](demo/demo.mp4) |
 
 ## Kurulum (3 komut)
 
