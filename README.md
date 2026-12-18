@@ -11,7 +11,7 @@ oyunu değiştirir: mentor araya girer, süre baskısı kalkar, anlatım derinle
 | Uygulama (yerel, `npm run oyna`) | http://127.0.0.1:8080 · aynı Wi-Fi'deki telefon: `http://<bilgisayar-IP>:8080` |
 | Veri Toplama Modu | `…:8080/?veri=1` |
 | Model laboratuvarı | `…:8080/?lab=1` |
-| Canlı uygulama (GitHub Pages) | https://mehmtakif.github.io/se-primer-v2/ (Pages ayarı açılınca) |
+| Canlı uygulama (GitHub Pages) | https://mehmtakif.github.io/se-primer-v2/ (veri toplama modu: [`?veri=1`](https://mehmtakif.github.io/se-primer-v2/?veri=1)) |
 | Hugging Face modeli (commit'e sabit) | https://huggingface.co/akifcodexclaude/se-primer-v2-risk/tree/5fce83366bbbd2948d1272961dab960f9a68f622 |
 | Demo video (88 sn) | [demo/demo.mp4](demo/demo.mp4) |
 
